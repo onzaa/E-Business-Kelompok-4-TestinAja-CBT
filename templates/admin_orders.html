@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Pesanan Masuk | Admin TestinAja{% endblock %}
+{% block content %}
+<div class="container dashboard-wrap py-4">
+    <div class="dashboard-head">
+        <div>
+            <span class="section-kicker">MANAJEMEN TRANSAKSI</span>
+            <h1>Pesanan Paket Sekolah</h1>
+            <p>Pesanan yang belum dibayar melewati batas 24 jam otomatis berubah menjadi <strong>Dibatalkan Otomatis</strong>.</p>
+        </div>
+        <a href="{{url_for('admin')}}" class="btn btn-outline-primary">← Dashboard</a>
+    </div>
+
+    <div class="panel-card mt-3 table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Sekolah & PIC</th>
+                    <th>Paket & Soal</th>
+                    <th>Jadwal Ujian</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Ubah Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td>
+                        <a href="{{url_for('invoice', invoice_code=o.invoice_code)}}" class="fw-bold text-decoration-none">{{o.invoice_code}}</a>
+                        <div class="small text-muted">Exp: {{o.expires_at}}</div>
+                    </td>
+                    <td>
+                        <b>{{o.school_name}}</b><br>
+                        <small class="text-muted">{{o.pic_name}} · {{o.whatsapp}}</small>
+                        {% if o.notes %}<div class="small text-secondary fst-italic">"{{o.notes}}"</div>{% endif %}
+                    </td>
+                    <td>
+                        <span class="badge text-bg-light border text-dark">Paket {{o.package_name}}</span><br>
+                        <small class="text-muted">{{'Soal Sekolah' if o.question_source=='sekolah' else 'Soal TestinAja'}}</small>
+                    </td>
+                    <td>{{o.exam_date}}</td>
+                    <td class="fw-bold">Rp {{ '{:,}'.format(o.total_price).replace(',', '.') }}</td>
+                    <td>
+                        {% if o.status == 'Lunas' or o.status == 'Selesai' %}
+                            <span class="badge text-bg-success">{{o.status}}</span>
+                        {% elif o.status == 'Dibatalkan Otomatis' %}
+                            <span class="badge text-bg-danger">{{o.status}}</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">{{o.status}}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{{url_for('update_order_status', order_id=o.id)}}" class="d-flex gap-1">
+                            <select name="status" class="form-select form-select-sm" style="min-width:155px;">
+                                {% for st in ['Menunggu Pembayaran','Lunas','Selesai','Dibatalkan Otomatis'] %}
+                                <option value="{{st}}" {% if o.status==st %}selected{% endif %}>{{st}}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-sm btn-primary">Simpan</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="text-center text-muted py-4">Belum ada pesanan masuk.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

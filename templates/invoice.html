@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{order.invoice_code}} | TestinAja{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 780px;">
+    <div class="form-card">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+                <span class="section-kicker">INVOICE PEMESANAN</span>
+                <h2 class="fw-bold mb-1">{{order.invoice_code}}</h2>
+                <div class="small text-muted">Dibuat: {{order.created_at}} · Batas bayar: {{order.expires_at}}</div>
+            </div>
+            <div>
+                {% if order.status == 'Lunas' or order.status == 'Selesai' %}
+                    <span class="badge text-bg-success fs-6 px-3 py-2">{{order.status}}</span>
+                {% elif order.status == 'Dibatalkan Otomatis' %}
+                    <span class="badge text-bg-danger fs-6 px-3 py-2">{{order.status}}</span>
+                {% else %}
+                    <span class="badge text-bg-warning fs-6 px-3 py-2">{{order.status}}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="row g-4">
+            <div class="col-md-7">
+                <h5 class="fw-bold mb-3">Rincian Pesanan</h5>
+                <table class="table table-sm table-borderless">
+                    <tr><td class="text-muted">Sekolah / Lembaga</td><td class="fw-semibold">{{order.school_name}}</td></tr>
+                    <tr><td class="text-muted">Penanggung Jawab</td><td class="fw-semibold">{{order.pic_name}} ({{order.whatsapp}})</td></tr>
+                    <tr><td class="text-muted">Paket Layanan</td><td class="fw-semibold">Paket {{order.package_name}}</td></tr>
+                    <tr><td class="text-muted">Sistem Akun</td><td class="small">{{pkg_info.account_mode or '-'}}</td></tr>
+                    <tr><td class="text-muted">Sumber Soal</td><td class="fw-semibold">{{'Soal dari Sekolah' if order.question_source=='sekolah' else 'Soal Disiapkan TestinAja'}}</td></tr>
+                    <tr><td class="text-muted">Rencana Ujian</td><td class="fw-semibold">{{order.exam_date}}</td></tr>
+                    {% if order.notes %}
+                    <tr><td class="text-muted">Catatan</td><td>{{order.notes}}</td></tr>
+                    {% endif %}
+                </table>
+
+                <div class="p-3 rounded-3 bg-light border mt-3">
+                    <small class="text-muted d-block">Total yang Harus Dibayar</small>
+                    <div class="fs-2 fw-bold text-primary">Rp {{ '{:,}'.format(order.total_price).replace(',', '.') }}</div>
+                </div>
+
+                {% if order.status == 'Menunggu Pembayaran' %}
+                <div class="alert alert-warning mt-3 mb-0">
+                    <div class="fw-bold">⏳ Sisa Waktu Pembayaran: <span id="countdown">--:--:--</span></div>
+                    <small>Pesanan akan <strong>dibatalkan otomatis oleh sistem</strong> apabila tidak dibayar dalam 24 jam.</small>
+                </div>
+                {% elif order.status == 'Dibatalkan Otomatis' %}
+                <div class="alert alert-danger mt-3 mb-0">
+                    <strong>Pesanan Dibatalkan Otomatis.</strong> Batas waktu pembayaran 24 jam telah terlewati. Silakan buat pesanan baru jika masih membutuhkan layanan.
+                    <div class="mt-2"><a href="{{url_for('order_package')}}" class="btn btn-sm btn-danger">Buat Pesanan Baru</a></div>
+                </div>
+                {% else %}
+                <div class="alert alert-success mt-3 mb-0">
+                    <strong>Pembayaran telah terverifikasi!</strong> Tim TestinAja sedang memproses persiapan ujian Anda.
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="col-md-5 text-center">
+                {% if order.status == 'Menunggu Pembayaran' %}
+                <div class="qris-box">
+                    <span class="badge text-bg-primary mb-2">SCAN QRIS PEMBAYARAN</span>
+                    <img src="{{url_for('static', filename='qris.png')}}" alt="QRIS TestinAja" class="img-fluid rounded-3 border bg-white p-2">
+                    <div class="small text-muted mt-2">Scan menggunakan DANA, OVO, GoPay, ShopeePay, atau Mobile Banking.</div>
+                </div>
+                <a target="_blank" rel="noopener"
+                   href="https://wa.me/{{WA_ADMIN}}?text=Halo%20Admin%20TestinAja%2C%20saya%20ingin%20konfirmasi%20pembayaran%20QRIS%20untuk%20Invoice%20{{order.invoice_code}}%20atas%20nama%20{{order.school_name}}%20(Paket%20{{order.package_name}})."
+                   class="btn btn-success w-100 btn-lg mt-3 fw-semibold">
+                    💬 Kirim Bukti Bayar via WA
+                </a>
+                <div class="small text-muted mt-2">WhatsApp Admin: {{WA_DISPLAY}}</div>
+                {% else %}
+                <div class="p-4 border rounded-4 bg-light h-100 d-flex flex-column justify-content-center align-items-center">
+                    <div class="fs-1 mb-2">{{'✓' if order.status in ('Lunas','Selesai') else '✕'}}</div>
+                    <div class="fw-bold">{{order.status}}</div>
+                    <a href="/" class="btn btn-outline-primary btn-sm mt-3">Kembali ke Beranda</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if order.status == 'Menunggu Pembayaran' %}
+<script>
+let rem = {{remaining_seconds}};
+const cd = document.getElementById('countdown');
+function renderCd() {
+    if (rem <= 0) {
+        cd.textContent = '00:00:00 (Kedaluwarsa)';
+        setTimeout(() => location.reload(), 1200);
+        return;
+    }
+    const h = Math.floor(rem / 3600);
+    const m = Math.floor((rem % 3600) / 60);
+    const s = rem % 60;
+    cd.textContent = String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    rem--;
+}
+renderCd();
+setInterval(renderCd, 1000);
+</script>
+{% endif %}
+{% endblock %}

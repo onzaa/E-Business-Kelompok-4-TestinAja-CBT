@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Rekap Nilai | TestinAja{% endblock %}
+{% block content %}
+<div class="container dashboard-wrap py-4">
+    <div class="dashboard-head">
+        <div>
+            <span class="section-kicker">PENILAIAN & REKAP</span>
+            <h1>Rekap Nilai & Kejujuran Peserta</h1>
+            <p>Peserta yang terdeteksi berpindah tab selama ujian ditandai otomatis berwarna merah pada tabel, Excel, dan PDF.</p>
+        </div>
+    </div>
+
+    <div class="panel-card mt-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-semibold">Pilih ujian</label>
+                <select class="form-select" name="exam_id" required>
+                    <option value="">-- Pilih ujian --</option>
+                    {% for e in exams %}
+                    <option value="{{e.id}}" {% if selected==e.id %}selected{% endif %}>{{e.title}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100">Tampilkan Rekap</button>
+            </div>
+        </form>
+
+        {% if selected %}
+        <div class="table-responsive mt-4">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Peserta</th>
+                        <th>PG</th>
+                        <th>Essay</th>
+                        <th>Nilai Akhir</th>
+                        <th>Status</th>
+                        <th>Aktivitas / Pindah Tab</th>
+                        <th>Detail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr class="{% if (r.focus_count or 0) > 0 %}row-flagged{% endif %}">
+                        <td>
+                            <b>{{r.name}}</b><br>
+                            <small class="text-muted">{{r.username}}</small>
+                        </td>
+                        <td>{{r.pg_score or 0}}</td>
+                        <td>{{r.essay_score or 0}}</td>
+                        <td>
+                            {% if r.status=='final' %}
+                                <b>{{r.total_score}}</b>
+                            {% else %}
+                                <span class="text-warning fw-semibold">Belum lengkap</span>
+                            {% endif %}
+                        </td>
+                        <td>{{r.status or r.attempt_status}}</td>
+                        <td>
+                            {% if (r.focus_count or 0) > 0 %}
+                                <span class="badge text-bg-danger">⚠ Terindikasi ({{r.focus_count}}x pindah tab)</span>
+                            {% else %}
+                                <span class="badge text-bg-success">✓ Aman (0x)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if r.essay_count %}
+                                <a class="btn btn-sm btn-outline-primary" href="{{url_for('manual_grade',attempt_id=r.attempt_id)}}">Nilai Essay</a>
+                            {% else %}
+                                <span class="text-muted small">PG otomatis</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted py-4">Belum ada peserta yang mengerjakan ujian ini.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mt-3">
+            <a class="btn btn-danger" target="_blank" href="{{url_for('export_pdf_grades',exam_id=selected)}}">📄 Cetak / Simpan PDF Rapi</a>
+            <a class="btn btn-success" href="{{url_for('export_excel',exam_id=selected)}}">⬇ Unduh Excel (.xlsx)</a>
+            <a class="btn btn-outline-primary" href="{{url_for('export_grades',exam_id=selected)}}">Unduh CSV</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

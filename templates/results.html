@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Hasil Ujian{% endblock %}{% block content %}<div class="container py-4"><a
+        href="{% if admin %}{{url_for('all_results')}}{% else %}{{url_for('participant')}}{% endif %}"
+        class="text-decoration-none">← Kembali</a>
+    <div class="form-card mt-3">
+        <h2 class="fw-bold">{{res.title}}</h2>
+        <div class="score-box">
+            <div class="text-secondary">Nilai poin sementara/akhir</div>
+            <div class="display-5 fw-bold text-primary">{{res.total_score}}</div><span
+                class="badge {{'text-bg-warning' if res.status=='pending_essay' else 'text-bg-success'}}">{{'Menunggu
+                koreksi esai' if res.status=='pending_essay' else 'Nilai final'}}</span>
+        </div>
+        <h5 class="fw-bold mt-4">Jawaban peserta</h5>{% for a in answers %}<div class="question-card mb-3"><span
+                class="badge text-bg-secondary">{{'Esai' if a.question_type=='essay' else 'Pilihan Ganda'}}</span>
+            <p class="fw-semibold mt-2">{{loop.index}}. {{a.question_text}}</p>
+            <div class="bg-light rounded p-3"><b>Jawaban:</b><br>{{a.answer_text or '(kosong)'}}</div>{% if
+            a.question_type=='pg' %}<div class="small mt-2">Kunci: {{a.correct_answer}} · Skor: {{a.score}} /
+                {{a.maxscore}}</div>{% endif %}
+        </div>{% endfor %}{% if admin and res.status=='pending_essay' %}<div class="alert alert-info mt-3">Nilai essay
+            belum final. Buka menu Rekap Nilai untuk melengkapi penilaian essay.</div><a class="btn btn-primary"
+            href="{{url_for('grade_center')}}">Buka Penilaian Essay</a>{% endif %}
+    </div>
+</div>{% endblock %}

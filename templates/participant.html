@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Peserta | TestinAja{% endblock %}
+{% block content %}
+<div class="container dashboard-wrap py-4 py-lg-5">
+    <div class="participant-hero">
+        <div>
+            <span class="hero-label">PORTAL PESERTA UJIAN</span>
+            <h1>Halo, {{user.name}}! <span>👋</span></h1>
+            <p>Kerjakan ujian yang sudah terdaftar di akunmu, atau masukkan kode akses ujian untuk bergabung secara mandiri.</p>
+        </div>
+        <div class="student-illustration">
+            <div class="student-sheet">▤<span>✓</span></div>
+            <div class="student-orbit">✦</div>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-3">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon">▤</div>
+                <div class="stat-label">Ujian Tersedia</div>
+                <div class="stat-value">{{available_exams|length}}</div>
+                <div class="stat-note">Siap dikerjakan</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Ujian Selesai</div>
+                <div class="stat-value">{{completed_exams|length}}</div>
+                <div class="stat-note">Sudah dikumpulkan</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-icon">★</div>
+                <div class="stat-label">Rata-rata Nilai</div>
+                <div class="stat-value">{{avg_score}}</div>
+                <div class="stat-note">Nilai tersimpan</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card profile-stat">
+                <div class="avatar-circle">{{user.name[:1]|upper}}</div>
+                <div>
+                    <div class="stat-label">Akun Peserta</div>
+                    <div class="stat-value stat-name">{{user.username}}</div>
+                    <button class="btn btn-link p-0 small text-decoration-none" data-bs-toggle="modal" data-bs-target="#pwModal">Ganti password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-warning border-warning mt-3 d-flex align-items-center gap-2">
+        <span class="fs-5">⚠️</span>
+        <div class="small">
+            <strong>Tata Tertib Anti-Cheat:</strong> Selama ujian berlangsung, dilarang berpindah tab atau keluar dari layar ujian. Setiap perpindahan tab akan terekam otomatis dan tercantum pada laporan nilai ke sekolah.
+        </div>
+    </div>
+
+    <div class="row g-3 mt-2">
+        <div class="col-lg-7">
+            <div class="panel-card mb-3">
+                <div class="panel-head">
+                    <div>
+                        <h4>Ujian Tersedia / Terdaftar</h4>
+                        <p>Ujian yang sudah dihubungkan Admin ke akunmu atau sedang berlangsung</p>
+                    </div>
+                </div>
+                {% for e in available_exams %}
+                <div class="exam-item">
+                    <div class="exam-icon">▣</div>
+                    <div class="exam-info">
+                        <h5>{{e.title}}</h5>
+                        <p>{{e.description or 'Siap dikerjakan sesuai jadwal.'}}</p>
+                        <div class="exam-meta">
+                            <span>◷ {{e.duration}} menit</span>
+                            <span>▤ {{e.qcount}} soal</span>
+                            <span>Kode: {{e.exam_code}}</span>
+                        </div>
+                    </div>
+                    <div class="exam-actions">
+                        <form method="post" action="{{url_for('participant_start_exam', exam_id=e.id)}}">
+                            <button class="btn btn-primary btn-sm px-3">
+                                {{'Lanjutkan Ujian →' if e.attempt_status=='in_progress' else 'Mulai Ujian →'}}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state compact">
+                    <p>Belum ada ujian yang didaftarkan otomatis ke akunmu. Gunakan kotak <strong>Input Kode Ujian</strong> di bawah jika mengikuti ujian mandiri.</p>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="panel-card join-panel" style="height:auto;">
+                <div class="panel-head">
+                    <div>
+                        <h4>Input Kode Ujian (Jalur Mandiri)</h4>
+                        <p>Masukkan kode khusus ujian dari penyelenggara / guru.</p>
+                    </div>
+                    <div class="join-icon">⌁</div>
+                </div>
+                <form method="post">
+                    <label class="form-label fw-semibold">Kode akses ujian</label>
+                    <input class="form-control form-control-lg code-input text-uppercase" name="exam_code" placeholder="Contoh: MAT101" required autocomplete="off">
+                    <button class="btn btn-primary btn-lg w-100 mt-3">Verifikasi & Mulai Ujian <span class="ms-2">→</span></button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="panel-card history-panel h-100">
+                <div class="panel-head">
+                    <div>
+                        <h4>Ujian Selesai & Nilai</h4>
+                        <p>Daftar ujian yang telah kamu selesaikan</p>
+                    </div>
+                </div>
+                {% for h in completed_exams %}
+                <div class="history-item">
+                    <div class="history-icon">✓</div>
+                    <div class="history-info">
+                        <b>{{h.title}}</b>
+                        <small>
+                            {% if h.result_status == 'pending_essay' %}
+                                Menunggu koreksi esai
+                            {% else %}
+                                Nilai: <strong class="text-primary">{{h.total_score if h.total_score is not none else '-'}}</strong>
+                            {% endif %}
+                        </small>
+                    </div>
+                    <a class="btn btn-outline-primary btn-sm" href="{{url_for('results',attempt_id=h.attempt_id)}}">Detail Nilai</a>
+                </div>
+                {% else %}
+                <div class="empty-state compact">
+                    <div class="empty-icon">▤</div>
+                    <p>Riwayat ujian selesai dan nilaimu akan tampil di sini.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Ganti Password -->
+<div class="modal fade" id="pwModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <form method="post" action="{{url_for('change_password')}}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Ganti Password Akun</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Password Baru (min. 6 karakter)</label>
+                    <input type="password" name="new_password" class="form-control mb-3" required minlength="6">
+                    <label class="form-label">Konfirmasi Password Baru</label>
+                    <input type="password" name="confirm_password" class="form-control" required minlength="6">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

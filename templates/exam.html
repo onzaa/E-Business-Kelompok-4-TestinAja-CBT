@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}{{attempt.title}}{% endblock %}{% block content %}<div class="container py-4">
+    <div class="exam-header">
+        <div>
+            <h2 class="fw-bold">{{attempt.title}}</h2>
+            <p class="text-secondary mb-0">Jawab semua pertanyaan, lalu tekan Submit Ujian.</p>
+        </div>
+        <div class="timer" id="timer" data-seconds="{{remaining_seconds}}">{{attempt.duration}}:00</div>
+    </div>
+    <div id="focusNotice" class="alert alert-warning d-none mt-3" role="status">Perhatian: halaman ujian terdeteksi
+        tidak aktif. Silakan kembali ke ujian.</div>
+    <form method="post" id="examForm">{% for q in questions %}<div class="question-card mt-3">
+            <div class="d-flex justify-content-between mb-2"><span class="badge text-bg-primary">Soal
+                    {{loop.index}}</span><span class="text-secondary small">{{q.score}} poin</span></div>
+            <p class="fw-semibold">{{q.question_text}}</p>{% if q.question_type=='pg' %}{% for letter,option in
+            [('A',q.option_a),('B',q.option_b),('C',q.option_c),('D',q.option_d)] %}<label class="choice"><input
+                    type="radio" name="q_{{q.id}}" value="{{letter}}" {% if answers.get(q.id)==letter %}checked{% endif
+                    %}> <span>{{letter}}. {{option}}</span></label>{% endfor %}{% else %}<label
+                class="form-label">Jawaban esai</label><textarea class="form-control" rows="5" name="q_{{q.id}}"
+                placeholder="Tuliskan jawabanmu...">{{answers.get(q.id,'')}}</textarea>{% endif %}
+        </div>{% endfor %}<button class="btn btn-success btn-lg mt-4"
+            onclick="return confirm('Yakin ingin mengumpulkan ujian?')">Submit Ujian</button></form>
+</div>
+<script>let timer = document.getElementById('timer'); let secs = parseInt(timer.dataset.seconds); function tick() { let m = Math.floor(secs / 60), s = secs % 60; timer.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0'); if (secs <= 0) { document.getElementById('examForm').submit(); return; } secs--; } tick(); setInterval(tick, 1000); let wasHidden = false; document.addEventListener('visibilitychange', () => { if (document.hidden) { wasHidden = true; fetch('{{url_for('focus_event',attempt_id=attempt.id)}}', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'event_type=tab_hidden' }); document.getElementById('focusNotice').classList.remove('d-none'); } else if (wasHidden) { wasHidden = false; } });</script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Generate Akun Peserta Massal | TestinAja{% endblock %}
+{% block content %}
+<div class="container dashboard-wrap py-4">
+    <div class="dashboard-head">
+        <div>
+            <span class="section-kicker">PENGELOLAAN PESERTA</span>
+            <h1>Generate Akun Siswa Massal</h1>
+            <p>Tempel daftar nama siswa sekaligus untuk membuat akun otomatis dan mengunduh PDF daftar akun untuk dikirim ke guru.</p>
+        </div>
+        <a href="{{url_for('admin')}}" class="btn btn-outline-primary">← Dashboard</a>
+    </div>
+
+    <div class="row g-3 mt-2">
+        <div class="col-lg-6">
+            <div class="panel-card">
+                <h5 class="fw-bold mb-3">Buat Akun Otomatis</h5>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Label Sekolah / Kelas (Opsional)</label>
+                        <input class="form-control" name="school_label" placeholder="Contoh: SMA N 1 Bandar Lampung - XII IPA 1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Hubungkan Langsung ke Ujian (Opsional)</label>
+                        <select class="form-select" name="exam_id">
+                            <option value="">-- Tidak dihubungkan (pakai kode ujian) --</option>
+                            {% for e in exams %}
+                            <option value="{{e.id}}">{{e.title}} (Kode: {{e.exam_code}})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Jika dipilih, ujian langsung muncul di menu "Ujian Tersedia" pada dashboard siswa.</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password Default Seragam *</label>
+                        <input class="form-control" name="default_password" value="testinaja123" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Daftar Nama Siswa (1 baris = 1 siswa) *</label>
+                        <textarea class="form-control" name="names" rows="7" required placeholder="Budi Santoso&#10;Siti Rahmawati&#10;Ahmad Fauzi&#10;Dewi Lestari"></textarea>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100">⚡ Generate Akun Otomatis</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            {% if latest_accounts %}
+            <div class="panel-card border-primary mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h5 class="fw-bold mb-0 text-primary">Akun Baru Berhasil Dibuat!</h5>
+                        <small class="text-muted">Batch: {{created_batch}} ({{latest_accounts|length}} akun)</small>
+                    </div>
+                    <a target="_blank" href="{{url_for('export_accounts_pdf', batch_code=created_batch)}}" class="btn btn-danger btn-sm fw-semibold">
+                        ⬇ Cetak / Simpan PDF Akun
+                    </a>
+                </div>
+                <div class="table-responsive" style="max-height: 260px;">
+                    <table class="table table-sm align-middle">
+                        <thead><tr><th>Nama</th><th>Username</th><th>Password</th></tr></thead>
+                        <tbody>
+                            {% for a in latest_accounts %}
+                            <tr><td>{{a.name}}</td><td><code>{{a.username}}</code></td><td><code>{{a.plain_password}}</code></td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="panel-card">
+                <h5 class="fw-bold mb-3">Riwayat Batch Akun (Siap Unduh PDF)</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr><th>Batch & Keterangan</th><th>Jumlah</th><th>PDF</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for b in batches %}
+                            <tr>
+                                <td>
+                                    <b>{{b.batch_code}}</b>
+                                    {% if b.school_label %}<div class="small">{{b.school_label}}</div>{% endif %}
+                                    {% if b.exam_title %}<div class="small text-primary">Ujian: {{b.exam_title}} ({{b.exam_code}})</div>{% endif %}
+                                    <div class="small text-muted">{{b.created_at}}</div>
+                                </td>
+                                <td><span class="badge text-bg-light border text-dark">{{b.total_accounts}} siswa</span></td>
+                                <td>
+                                    <a target="_blank" href="{{url_for('export_accounts_pdf', batch_code=b.batch_code)}}" class="btn btn-outline-danger btn-sm">PDF</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="3" class="text-muted text-center py-3">Belum ada batch akun yang dibuat.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

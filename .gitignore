@@ -1,0 +1,23 @@
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+env/
+
+# Environment dan konfigurasi rahasia
+.env
+.env.*
+
+# Database lokal
+
+# Editor
+.vscode/
+.idea/
+
+# Sistem operasi
+.DS_Store
+Thumbs.db
+
+# Backup database
+database_backup.db

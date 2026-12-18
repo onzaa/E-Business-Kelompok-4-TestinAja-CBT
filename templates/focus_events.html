@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Aktivitas Ujian | TestinAja{% endblock %}{% block content %}<div
+    class="container dashboard-wrap py-4">
+    <h1 class="fw-bold">Aktivitas Halaman Ujian</h1>
+    <p class="text-muted">Log informatif ketika halaman ujian terdeteksi tidak aktif. Ini bukan bukti kecurangan.</p>
+    <div class="panel-card table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Peserta</th>
+                    <th>Ujian</th>
+                    <th>Aktivitas</th>
+                    <th>Waktu</th>
+                </tr>
+            </thead>
+            <tbody>{% for r in rows %}<tr>
+                    <td>{{r.name}}</td>
+                    <td>{{r.title}}</td>
+                    <td>{{r.event_type}}</td>
+                    <td>{{r.event_time}}</td>
+                </tr>{% else %}<tr>
+                    <td colspan="4">Belum ada aktivitas tercatat.</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Kelola Soal{% endblock %}{% block content %}<div class="container py-4"><a
+        href="{{url_for('admin')}}" class="text-decoration-none">← Dashboard</a>
+    <div class="form-card mt-3">
+        <h2 class="fw-bold">{{exam.title}}</h2>
+        <p class="text-secondary">Kode ujian: <b>{{exam.exam_code}}</b> · Durasi {{exam.duration}} menit</p>
+        <h4 class="mt-4">Tambah Soal</h4>
+        <form method="post"><label class="form-label mt-2">Jenis soal</label><select name="question_type"
+                class="form-select" id="type" onchange="toggleOptions()">
+                <option value="pg">Pilihan Ganda</option>
+                <option value="essay">Esai</option>
+            </select><label class="form-label mt-3">Pertanyaan</label><textarea name="question_text"
+                class="form-control" rows="3" required></textarea>
+            <div id="options">
+                <div class="row mt-3 g-2">{% for letter in ['a','b','c','d'] %}<div class="col-md-6"><label
+                            class="form-label">Pilihan {{letter|upper}}</label><input class="form-control"
+                            name="option_{{letter}}" required></div>{% endfor %}</div><label
+                    class="form-label mt-3">Kunci jawaban</label><select class="form-select" name="correct_answer">
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                    <option>D</option>
+                </select>
+            </div><label class="form-label mt-3">Skor soal</label><input class="form-control" type="number" min="0"
+                name="score" value="1"><button class="btn btn-primary mt-3">Tambah Soal</button>
+        </form>
+    </div>
+    <h4 class="fw-bold mt-4">Daftar Soal ({{questions|length}})</h4>{% for q in questions %}<div
+        class="feature-card mb-3">
+        <div class="d-flex justify-content-between"><span
+                class="badge {{'text-bg-info' if q.question_type=='essay' else 'text-bg-primary'}}">{{'Esai' if
+                q.question_type=='essay' else 'Pilihan Ganda'}} · {{q.score}} poin</span>
+            <form method="post" action="{{url_for('delete_question',question_id=q.id)}}"
+                onsubmit="return confirm('Hapus soal ini?')"><button
+                    class="btn btn-outline-danger btn-sm">Hapus</button></form>
+        </div>
+        <p class="fw-semibold mt-2">{{loop.index}}. {{q.question_text}}</p>{% if q.question_type=='pg' %}<ul
+            class="mb-0">{% for letter,option in [('A',q.option_a),('B',q.option_b),('C',q.option_c),('D',q.option_d)]
+            %}<li>{{letter}}. {{option}} {% if letter==q.correct_answer %}<span
+                    class="text-success fw-bold">(Kunci)</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    </div>{% else %}<div class="empty-state">Belum ada soal yang ditambahkan.</div>{% endfor %}
+</div>
+<script>function toggleOptions() { let isPG = document.getElementById('type').value === 'pg'; document.getElementById('options').style.display = isPG ? 'block' : 'none'; document.querySelectorAll('#options input').forEach(x => x.required = isPG) }</script>
+{% endblock %}

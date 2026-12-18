@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}Edit Ujian | TestinAja{% endblock %}{% block content %}<div
+    class="container py-4 dashboard-wrap"><a href="{{url_for('admin')}}">← Dashboard</a>
+    <div class="form-card mt-3">
+        <h2 class="fw-bold">Edit Pengaturan Ujian</h2>
+        <p class="text-muted">Perbarui detail ujian yang sudah dibuat.</p>
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label">Judul ujian</label><input class="form-control"
+                        name="title" value="{{exam.title}}" required></div>
+                <div class="col-md-4"><label class="form-label">Kode akses</label><input class="form-control"
+                        name="exam_code" value="{{exam.exam_code}}" required></div>
+                <div class="col-md-4"><label class="form-label">Durasi (menit)</label><input class="form-control"
+                        name="duration" type="number" min="1" value="{{exam.duration}}"></div>
+                <div class="col-md-4"><label class="form-label">Maks peserta (0 tanpa batas)</label><input
+                        class="form-control" name="max_participants" type="number" min="0"
+                        value="{{exam.max_participants or 0}}"></div>
+                <div class="col-md-4"><label class="form-label">Jenis ujian</label><select class="form-select"
+                        name="question_mode">
+                        <option value="pg" {% if exam.question_mode=='pg' %}selected{% endif %}>Pilihan Ganda</option>
+                        <option value="essay" {% if exam.question_mode=='essay' %}selected{% endif %}>Essay</option>
+                        <option value="mixed" {% if exam.question_mode=='mixed' %}selected{% endif %}>Campuran</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label">Tanggal mulai</label><input class="form-control"
+                        type="date" name="start_date" value="{{exam.start_date or ''}}"></div>
+                <div class="col-md-6"><label class="form-label">Tanggal berakhir</label><input class="form-control"
+                        type="date" name="end_date" value="{{exam.end_date or ''}}"></div>
+                <div class="col-md-6"><label class="form-label">Jam mulai</label><input class="form-control" type="time"
+                        name="start_time" value="{{exam.start_time or ''}}"></div>
+                <div class="col-md-6"><label class="form-label">Jam berakhir</label><input class="form-control"
+                        type="time" name="end_time" value="{{exam.end_time or ''}}"></div>
+                <div class="col-md-6"><label class="form-label">Bobot PG (%)</label><input class="form-control"
+                        type="number" min="0" max="100" name="pg_weight" value="{{exam.pg_weight or 0}}"></div>
+                <div class="col-md-6"><label class="form-label">Bobot Essay (%)</label><input class="form-control"
+                        type="number" min="0" max="100" name="essay_weight" value="{{exam.essay_weight or 0}}"></div>
+                <div class="col-12"><label class="form-label">Deskripsi</label><textarea class="form-control"
+                        name="description" rows="3">{{exam.description or ''}}</textarea></div>
+            </div><button class="btn btn-primary mt-4">Simpan Perubahan</button>
+        </form>
+    </div>
+</div>{% endblock %}

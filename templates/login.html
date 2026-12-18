@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Login | TestinAja{% endblock %}{% block content %}<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-brand"><span class="brand-mark">T</span><span>Testin<span class="brand-blue">Aja</span></span>
+        </div><span class="section-kicker">WELCOME BACK</span>
+        <h1>Masuk ke akunmu</h1>
+        <p class="auth-desc">Lanjutkan aktivitas ujian online dengan TestinAja.</p>
+        <form method="post"><label class="form-label">Username</label><input class="form-control mb-3" name="username"
+                placeholder="Masukkan username" required><label class="form-label">Password</label><input
+                class="form-control mb-3" type="password" name="password" placeholder="Masukkan password"
+                required><button class="btn btn-primary btn-lg w-100">Login</button></form>
+        <p class="auth-switch">Belum punya akun? <a href="{{url_for('register')}}">Daftar sekarang</a></p>
+    </div>
+</div>{% endblock %}

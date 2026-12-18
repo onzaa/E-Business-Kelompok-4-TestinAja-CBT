@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin | TestinAja{% endblock %}
+{% block content %}
+<div class="container dashboard-wrap py-4 py-lg-5">
+    <div class="dashboard-head">
+        <div>
+            <span class="section-kicker">ADMIN PANEL</span>
+            <h1>Dashboard Admin</h1>
+            <p>Pusat pengelolaan pesanan sekolah, ujian CBT, akun peserta massal, dan rekap nilai TestinAja.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-primary btn-lg" href="{{url_for('admin_accounts')}}">♙ Buat Akun Massal</a>
+            <a class="btn btn-primary btn-lg" href="{{url_for('create_exam')}}">＋ Buat Ujian</a>
+        </div>
+    </div>
+
+    <div class="sound-alert-bar mt-3">
+        <span>🔔 Notifikasi aktivitas pindah tab</span>
+        <button class="btn btn-sm btn-outline-primary" id="soundToggle">Aktifkan suara ding</button>
+        <span id="alertCount" class="small text-muted">Pantau aktivitas baru</span>
+    </div>
+
+    <div class="row g-3 mt-2">
+        {% for icon,label,value,sub in [
+            ('🧾','Pesanan Masuk',total_orders, pending_orders|string + ' menunggu bayar'),
+            ('▤','Total Ujian',exams|length,'Ujian yang dibuat'),
+            ('♙','Peserta Terdaftar',total_participants,'Akun peserta aktif'),
+            ('✓','Ujian Selesai',completed_attempts,'Dari ' + total_attempts|string + ' percobaan')
+        ] %}
+        <div class="col-6 col-xl-3">
+            <div class="stat-card">
+                <div class="stat-icon">{{icon}}</div>
+                <div class="stat-label">{{label}}</div>
+                <div class="stat-value">{{value}}</div>
+                <div class="stat-note">{{sub}}</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-3 mt-3">
+        <div class="col-lg-8">
+            <div class="panel-card">
+                <div class="panel-head">
+                    <div>
+                        <h4>Daftar ujian</h4>
+                        <p>Kelola soal, jadwal, dan kode akses ujian</p>
+                    </div>
+                    <a class="btn btn-outline-primary btn-sm" href="{{url_for('create_exam')}}">+ Ujian baru</a>
+                </div>
+                {% if exams %}
+                <div class="exam-list">
+                    {% for e in exams %}
+                    <div class="exam-item">
+                        <div class="exam-icon">▣</div>
+                        <div class="exam-info">
+                            <h5>{{e.title}}</h5>
+                            <p>{{e.description or 'Tidak ada deskripsi'}}</p>
+                            <div class="exam-meta">
+                                <span>◷ {{e.duration}} menit</span>
+                                <span>▤ {{e.qcount}} soal</span>
+                                <span>♙ {{e.participants}} peserta</span>
+                            </div>
+                        </div>
+                        <div class="exam-actions">
+                            <span class="code-badge">{{e.exam_code}}</span>
+                            <div class="d-flex gap-1">
+                                <a class="btn btn-primary btn-sm" href="{{url_for('manage_questions',exam_id=e.id)}}">Kelola soal</a>
+                                <a class="btn btn-outline-primary btn-sm" href="{{url_for('edit_exam',exam_id=e.id)}}">Edit</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">▤</div>
+                    <h5>Belum ada ujian</h5>
+                    <p>Mulai dengan membuat ujian pertamamu.</p>
+                    <a class="btn btn-primary" href="{{url_for('create_exam')}}">Buat ujian</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="panel-card quick-panel">
+                <div class="panel-head">
+                    <div>
+                        <h4>Akses cepat</h4>
+                        <p>Menu operasional TestinAja</p>
+                    </div>
+                </div>
+                <a class="quick-link" href="{{url_for('admin_orders')}}">
+                    <span class="quick-icon">🧾</span>
+                    <span><b>Pesanan Paket Sekolah</b><small>Verifikasi QRIS & status pesanan</small></span>
+                    <span class="quick-arrow">→</span>
+                </a>
+                <a class="quick-link" href="{{url_for('admin_accounts')}}">
+                    <span class="quick-icon">♙</span>
+                    <span><b>Generate Akun Massal</b><small>Buat banyak akun siswa + unduh PDF</small></span>
+                    <span class="quick-arrow">→</span>
+                </a>
+                <a class="quick-link" href="{{url_for('grade_center')}}">
+                    <span class="quick-icon">▥</span>
+                    <span><b>Rekap Nilai & Kejujuran</b><small>Nilai essay, unduh Excel, CSV & PDF</small></span>
+                    <span class="quick-arrow">→</span>
+                </a>
+                <a class="quick-link" href="{{url_for('focus_events')}}">
+                    <span class="quick-icon">🔔</span>
+                    <span><b>Log Pindah Tab</b><small>Pantau aktivitas keluar layar</small></span>
+                    <span class="quick-arrow">→</span>
+                </a>
+                <div class="admin-tip">
+                    <b>Tips Operasional</b>
+                    <p>Untuk Paket Standard & Premium, gunakan menu <strong>Generate Akun Massal</strong> lalu kirim PDF akun ke guru pemesan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let soundEnabled = false, lastEvent = 0, audioCtx = null;
+const soundBtn = document.getElementById('soundToggle');
+function ding() {
+    if (!audioCtx) return;
+    let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; g.gain.value = .07;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); setTimeout(() => { o.stop() }, 170);
+}
+if (soundBtn) {
+    soundBtn.onclick = () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? 'Suara aktif ✓' : 'Aktifkan suara ding';
+        if (soundEnabled) {
+            try { audioCtx = audioCtx || new AudioContext(); audioCtx.resume(); ding(); }
+            catch (e) { soundEnabled = false; soundBtn.textContent = 'Aktifkan suara ding'; }
+        }
+    };
+    setInterval(async () => {
+        try {
+            let r = await fetch('{{url_for("focus_events_latest")}}');
+            let d = await r.json();
+            let latest = d.events[0];
+            if (latest && latest.id > lastEvent) {
+                if (lastEvent && soundEnabled) ding();
+                lastEvent = latest.id;
+                document.getElementById('alertCount').textContent = 'Aktivitas terbaru: ' + latest.name + ' · ' + latest.event_type;
+            }
+        } catch (e) {}
+    }, 5000);
+}
+</script>
+{% endblock %}

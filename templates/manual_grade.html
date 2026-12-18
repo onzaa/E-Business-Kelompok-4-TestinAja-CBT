@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Penilaian Essay | TestinAja{% endblock %}{% block content %}<div
+    class="container dashboard-wrap py-4"><a href="{{url_for('grade_center')}}">← Rekap nilai</a>
+    <div class="form-card mt-3">
+        <h2 class="fw-bold">Penilaian Essay</h2>
+        <p class="text-muted">{{attempt.name}} · {{attempt.title}}</p>
+        <form method="post">{% for e in essays %}<div class="question-card mb-3"><small
+                    class="text-primary fw-bold">Maksimal nilai {{e.maxscore}}</small>
+                <h5 class="mt-2">{{e.question_text}}</h5>
+                <div class="bg-light p-3 rounded mb-3">{{e.answer_text or '(Tidak dijawab)'}}</div><label
+                    class="form-label">Nilai essay</label><input class="form-control" name="score_{{e.answer_id}}"
+                    type="number" min="0" max="{{e.maxscore}}" step="0.1" value="{{e.score or 0}}" required>
+            </div>{% endfor %}<button class="btn btn-primary">Simpan Penilaian</button></form>
+    </div>
+</div>{% endblock %}

@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}TestinAja | Jasa Penyelenggaraan Ujian Online CBT Terima Beres{% endblock %}
+{% block content %}
+<section class="landing-hero landing-hero-v2">
+    <div class="container py-5">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-7">
+                <span class="eyebrow"><span class="eyebrow-dot"></span> JASA PENYELENGGARAAN UJIAN CBT</span>
+                <h1 class="landing-title">Ujian online sekolah,<br><span>terima beres.</span></h1>
+                <p class="landing-desc">TestinAja membantu sekolah, kampus, dan lembaga pelatihan menyelenggarakan ujian digital berbasis web eksklusif. Mulai dari persiapan soal, akun peserta, pengawasan pindah tab, hingga rekap nilai siap cetak.</p>
+                <div class="d-flex gap-3 flex-wrap mt-4">
+                    <a class="btn btn-primary btn-lg landing-cta" href="#paket">Lihat Paket & Harga <span class="ms-2">→</span></a>
+                    <a class="btn btn-outline-light-blue btn-lg landing-secondary" href="{{url_for('login')}}">Masuk Ujian (Siswa)</a>
+                </div>
+                <div class="hero-trust mt-4">
+                    <span>✓ Platform CBT Sendiri</span>
+                    <span>✓ Akun Peserta Siap Pakai</span>
+                    <span>✓ Deteksi Pindah Tab</span>
+                    <span>✓ Rekap Excel & PDF</span>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="landing-visual landing-visual-v2">
+                    <div class="visual-top"><span class="visual-chip">MANAGED CBT SERVICE</span><span class="visual-dots">•••</span></div>
+                    <div class="visual-icon">✦</div>
+                    <div class="visual-floating floating-check">✓ <small>Sekolah terima beres</small></div>
+                    <div class="visual-floating floating-clock">◷ <small>Anti-cheat aktif</small></div>
+                    <h3>Fokus mengajar, biar kami yang urus ujiannya.</h3>
+                    <p>Tim Admin TestinAja menyiapkan soal, akun siswa, jadwal, sampai laporan rekap nilai lengkap.</p>
+                    <div class="visual-progress"><span></span></div>
+                    <div class="visual-row"><span>Kesiapan sistem ujian</span><b>100%</b></div>
+                    <div class="visual-stat-row">
+                        <div><small>Sumber Soal</small><strong>Sekolah / TestinAja</strong></div>
+                        <div><small>Tipe Soal</small><strong>PG & Esai</strong></div>
+                        <div><small>Laporan</small><strong>Excel & PDF</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="layanan" class="container py-5 landing-features">
+    <div class="section-heading text-center">
+        <span class="section-kicker">PRODUK & LAYANAN</span>
+        <h2>Kenapa sekolah memilih TestinAja?</h2>
+        <p>Pihak sekolah tidak perlu repot belajar sistem teknis—cukup terima hasil ujian yang rapi dan akurat.</p>
+    </div>
+    <div class="row g-3 mt-4">
+        {% for icon,title,desc in [
+            ('▤','Persiapan Soal Fleksibel','Gunakan soal dari sekolah sendiri (lebih hemat) atau serahkan penyusunan soal kepada tim TestinAja.'),
+            ('♙','Pengelolaan Akun Peserta','Tersedia opsi daftar mandiri pakai kode ujian atau akun siswa dibuatkan massal oleh Admin lengkap dengan PDF akun.'),
+            ('🔔','Deteksi Pindah Tab','Sistem mencatat otomatis saat peserta meninggalkan layar ujian dan menandainya langsung di rekap nilai.'),
+            ('▥','Rekap Nilai Excel & PDF','Koreksi PG otomatis, penilaian esai terstruktur, dan laporan nilai rapi siap diserahkan ke pihak sekolah.')
+        ] %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="feature-card feature-home h-100">
+                <div class="feature-symbol">{{icon}}</div>
+                <h5>{{title}}</h5>
+                <p>{{desc}}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section id="cara-kerja" class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="section-heading text-center">
+            <span class="section-kicker">ALUR TERIMA BERES</span>
+            <h2>4 Langkah Mudah Menyelenggarakan Ujian</h2>
+            <p>Sekolah tidak perlu akun admin. Semua persiapan teknis ditangani langsung oleh tim TestinAja.</p>
+        </div>
+        <div class="row g-3 mt-4">
+            {% for num,title,desc in [
+                ('01','Pilih Paket & Pesan','Pilih paket di katalog sesuai kebutuhan soal & akun, lalu lakukan pembayaran via QRIS dalam 24 jam.'),
+                ('02','Kirim Data & Soal','Kirim daftar nama siswa serta file soal (atau kisi-kisi materi jika memilih soal dari TestinAja) via WhatsApp.'),
+                ('03','Pelaksanaan Ujian','Tim kami menyiapkan sistem & membagikan PDF akun/kode ujian. Siswa langsung login dan mengerjakan ujian.'),
+                ('04','Terima Laporan Nilai','Setelah ujian selesai, sekolah menerima rekap nilai lengkap (Excel & PDF) beserta catatan aktivitas siswa.')
+            ] %}
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card h-100">
+                    <span class="step-num">{{num}}</span>
+                    <h5>{{title}}</h5>
+                    <p>{{desc}}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="paket" class="container py-5">
+    <div class="section-heading text-center">
+        <span class="section-kicker">KATALOG PAKET LAYANAN</span>
+        <h2>Pilih Paket Sesuai Kebutuhan Sekolah</h2>
+        <p>Harga per ujian untuk maksimal 50 peserta. Pilih sumber soal di bawah ini untuk melihat perbandingan harga.</p>
+    </div>
+
+    <div class="d-flex justify-content-center mt-4">
+        <div class="source-toggle" role="group" aria-label="Pilih sumber soal">
+            <button type="button" class="toggle-btn active" id="btnSekolah" onclick="setSource('sekolah')">
+                📄 Soal dari Sekolah <small>(Lebih Hemat)</small>
+            </button>
+            <button type="button" class="toggle-btn" id="btnTestinaja" onclick="setSource('testinaja')">
+                ✦ Soal dari TestinAja <small>(Kami Buatkan)</small>
+            </button>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-3 align-items-stretch">
+        {% for key, p in packages.items() %}
+        <div class="col-lg-4">
+            <div class="pricing-card h-100 {% if p.popular %}popular{% endif %}">
+                {% if p.popular %}<span class="popular-badge">Paling Diminati</span>{% endif %}
+                <div class="pricing-head">
+                    <h4>{{p.name}}</h4>
+                    <p class="text-muted small mb-2">{{p.tagline}}</p>
+                    <div class="account-pill">{{p.account_mode}}</div>
+                </div>
+                <div class="pricing-price my-3">
+                    <span class="price-display"
+                          data-sekolah="Rp {{ '{:,}'.format(p.price_sekolah).replace(',', '.') }}"
+                          data-testinaja="Rp {{ '{:,}'.format(p.price_testinaja).replace(',', '.') }}">
+                        Rp {{ '{:,}'.format(p.price_sekolah).replace(',', '.') }}
+                    </span>
+                    <small class="d-block text-muted mt-1 price-note">Per ujian (maks. {{p.max_participants}} peserta) · Soal dari Sekolah</small>
+                </div>
+                <ul class="pricing-list">
+                    {% for f in p.features %}
+                    <li><span>✓</span> {{f}}</li>
+                    {% endfor %}
+                </ul>
+                <div class="mt-auto pt-3">
+                    <a class="btn {% if p.popular %}btn-primary{% else %}btn-outline-primary{% endif %} w-100 btn-lg order-link"
+                       data-pkg="{{key}}"
+                       href="{{url_for('order_package', paket=key, sumber='sekolah')}}">
+                        Pesan {{p.name}} →
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="cta-strip mt-5">
+        <div>
+            <span class="badge text-bg-light text-primary mb-2">PAKET CUSTOM & KONSULTASI GRATIS</span>
+            <h3>Peserta lebih dari 50 orang atau butuh jadwal multi-sesi?</h3>
+            <p>Hubungi Customer Service TestinAja di WhatsApp <strong>{{WA_DISPLAY}}</strong> untuk penawaran harga khusus dan konsultasi kebutuhan ujian gratis.</p>
+        </div>
+        <a target="_blank" rel="noopener"
+           href="https://wa.me/{{WA_ADMIN}}?text=Halo%20CS%20TestinAja%2C%20saya%20ingin%20konsultasi%20Paket%20Custom%20untuk%20sekolah%2Flembaga%20kami."
+           class="btn btn-light btn-lg fw-bold">
+            💬 Chat CS WhatsApp →
+        </a>
+    </div>
+</section>
+
+<script>
+function setSource(src) {
+    document.getElementById('btnSekolah').classList.toggle('active', src === 'sekolah');
+    document.getElementById('btnTestinaja').classList.toggle('active', src === 'testinaja');
+    document.querySelectorAll('.price-display').forEach(el => {
+        el.textContent = src === 'sekolah' ? el.dataset.sekolah : el.dataset.testinaja;
+    });
+    document.querySelectorAll('.price-note').forEach(el => {
+        el.textContent = src === 'sekolah'
+            ? 'Per ujian (maks. 50 peserta) · Soal dari Sekolah'
+            : 'Per ujian (maks. 50 peserta) · Soal Disiapkan TestinAja';
+    });
+    document.querySelectorAll('.order-link').forEach(a => {
+        const pkg = a.dataset.pkg;
+        a.href = `/order?paket=${encodeURIComponent(pkg)}&sumber=${encodeURIComponent(src)}`;
+    });
+}
+</script>
+{% endblock %}

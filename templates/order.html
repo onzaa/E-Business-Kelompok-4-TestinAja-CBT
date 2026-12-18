@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Pesan Paket Layanan | TestinAja{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 760px;">
+    <a href="/#paket" class="text-decoration-none small fw-semibold">← Kembali ke Katalog Paket</a>
+    <div class="form-card mt-3">
+        <span class="section-kicker">FORMULIR PEMESANAN</span>
+        <h2 class="fw-bold mt-1">Pesan Paket Layanan TestinAja</h2>
+        <p class="text-muted">Lengkapi data sekolah/lembaga Anda. Setelah pesanan dibuat, invoice & QRIS pembayaran berlaku selama <strong>24 jam</strong>.</p>
+
+        <form method="post" id="orderForm">
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Nama Sekolah / Lembaga *</label>
+                    <input class="form-control" name="school_name" required placeholder="Contoh: SMA Negeri 1 Bandar Lampung">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Nama Penanggung Jawab (PIC) *</label>
+                    <input class="form-control" name="pic_name" required placeholder="Contoh: Ibu Rina / Bapak Andi">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Nomor WhatsApp Aktif *</label>
+                    <input class="form-control" name="whatsapp" required placeholder="Contoh: 081234567890">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Rencana Tanggal Ujian *</label>
+                    <input class="form-control" type="date" name="exam_date" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Pilih Paket *</label>
+                    <select class="form-select" name="package_name" id="pkgSelect" onchange="updateSummary()">
+                        {% for key, p in packages.items() %}
+                        <option value="{{key}}" {% if selected_pkg==key %}selected{% endif %}>{{p.name}} — {{p.account_mode}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold">Sumber Soal *</label>
+                    <select class="form-select" name="question_source" id="srcSelect" onchange="updateSummary()">
+                        <option value="sekolah" {% if selected_src=='sekolah' %}selected{% endif %}>Soal dari Sekolah (Lebih Hemat)</option>
+                        <option value="testinaja" {% if selected_src=='testinaja' %}selected{% endif %}>Soal Disiapkan TestinAja</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold">Catatan Tambahan (Opsional)</label>
+                    <textarea class="form-control" name="notes" rows="3" placeholder="Misal: Mata pelajaran Matematika kelas XII, 45 siswa, jadwal jam 08.00 WIB"></textarea>
+                </div>
+            </div>
+
+            <div class="order-summary-box mt-4">
+                <div>
+                    <small class="text-muted d-block">Total Tagihan Estimasi</small>
+                    <div class="fs-3 fw-bold text-primary" id="totalDisplay">Rp 200.000</div>
+                    <small class="text-muted" id="modeDisplay"></small>
+                </div>
+                <button class="btn btn-primary btn-lg px-4" type="submit">Buat Pesanan & Bayar QRIS →</button>
+            </div>
+        </form>
+
+        <div class="alert alert-light border mt-3 mb-0 small text-muted">
+            Butuh kapasitas lebih dari 50 peserta atau paket custom?
+            <a target="_blank" rel="noopener" href="https://wa.me/{{WA_ADMIN}}?text=Halo%20CS%20TestinAja%2C%20saya%20butuh%20Paket%20Custom." class="fw-semibold text-decoration-none">Hubungi CS WhatsApp ({{WA_DISPLAY}})</a>.
+        </div>
+    </div>
+</div>
+
+<script>
+const PRICE_MAP = {
+    {% for key, p in packages.items() %}
+    "{{key}}": { sekolah: {{p.price_sekolah}}, testinaja: {{p.price_testinaja}}, mode: "{{p.account_mode}}" },
+    {% endfor %}
+};
+function updateSummary() {
+    const pkg = document.getElementById('pkgSelect').value;
+    const src = document.getElementById('srcSelect').value;
+    const price = PRICE_MAP[pkg][src];
+    document.getElementById('totalDisplay').textContent = 'Rp ' + price.toLocaleString('id-ID');
+    document.getElementById('modeDisplay').textContent = PRICE_MAP[pkg].mode;
+}
+updateSummary();
+</script>
+{% endblock %}

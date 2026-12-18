@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Daftar Akun Peserta - {{batch_code}} | TestinAja</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6fa; font-family: 'Segoe UI', Arial, sans-serif; color: #1a2a40; }
+        .sheet { max-width: 820px; margin: 24px auto; background: #fff; padding: 36px 42px; border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+        .doc-header { border-bottom: 3px solid #17395f; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .doc-brand { font-size: 1.5rem; font-weight: 800; color: #17395f; }
+        .doc-brand span { color: #3d80e9; }
+        table th { background: #17395f !important; color: #fff !important; }
+        @media print {
+            body { background: #fff; }
+            .no-print { display: none !important; }
+            .sheet { margin: 0; padding: 0; box-shadow: none; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container text-center mt-3 no-print">
+        <button onclick="window.print()" class="btn btn-danger btn-lg fw-semibold">🖨 Simpan sebagai PDF / Cetak</button>
+        <button onclick="window.close()" class="btn btn-outline-secondary btn-lg ms-2">Tutup</button>
+    </div>
+    <div class="sheet">
+        <div class="doc-header">
+            <div>
+                <div class="doc-brand">Testin<span>Aja</span></div>
+                <div class="small text-muted">Jasa Penyelenggaraan Ujian Digital (CBT)</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-bold">DAFTAR AKUN PESERTA UJIAN</div>
+                <div class="small text-muted">Batch: {{batch_code}} · {{created_at}}</div>
+            </div>
+        </div>
+
+        <div class="row mb-3 small">
+            <div class="col-6">
+                {% if school_label %}<div><strong>Sekolah / Kelas:</strong> {{school_label}}</div>{% endif %}
+                <div><strong>Total Peserta:</strong> {{accounts|length}} siswa</div>
+            </div>
+            <div class="col-6 text-end">
+                {% if exam %}
+                <div><strong>Ujian:</strong> {{exam.title}}</div>
+                <div><strong>Kode Ujian:</strong> <code>{{exam.exam_code}}</code></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <table class="table table-bordered table-striped table-sm align-middle">
+            <thead>
+                <tr>
+                    <th style="width:48px;">No</th>
+                    <th>Nama Lengkap Peserta</th>
+                    <th>Username Login</th>
+                    <th>Password</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in accounts %}
+                <tr>
+                    <td class="text-center">{{loop.index}}</td>
+                    <td class="fw-semibold">{{a.name}}</td>
+                    <td><code>{{a.username}}</code></td>
+                    <td><code>{{a.plain_password}}</code></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="mt-4 small text-muted border-top pt-3">
+            <strong>Petunjuk untuk Peserta:</strong> Buka website TestinAja, klik <em>Masuk Ujian (Siswa)</em>, lalu login menggunakan Username dan Password di atas. Disarankan tidak berpindah tab selama ujian berlangsung.
+        </div>
+    </div>
+</body>
+</html>

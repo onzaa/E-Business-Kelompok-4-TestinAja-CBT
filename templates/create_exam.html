@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Buat Ujian | TestinAja{% endblock %}{% block content %}<div
+    class="container py-4 dashboard-wrap"><a href="{{url_for('admin')}}" class="text-decoration-none">← Dashboard</a>
+    <div class="form-card mt-3">
+        <h2 class="fw-bold">Buat Ujian Baru</h2>
+        <p class="text-muted">Atur informasi, jadwal, kapasitas, dan bobot penilaian.</p>
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label">Judul ujian</label><input class="form-control"
+                        name="title" required placeholder="Contoh: Ujian Matematika"></div>
+                <div class="col-md-4"><label class="form-label">Kode akses</label><input class="form-control"
+                        name="exam_code" placeholder="Contoh: MAT101"></div>
+                <div class="col-md-4"><label class="form-label">Durasi (menit)</label><input class="form-control"
+                        name="duration" type="number" min="1" value="30" required></div>
+                <div class="col-md-4"><label class="form-label">Maksimal peserta (0 = tanpa batas)</label><input
+                        class="form-control" name="max_participants" type="number" min="0" value="0"></div>
+                <div class="col-md-4"><label class="form-label">Jenis ujian</label><select class="form-select"
+                        name="question_mode">
+                        <option value="pg">Pilihan Ganda</option>
+                        <option value="essay">Essay</option>
+                        <option value="mixed">Campuran PG + Essay</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label">Tanggal mulai</label><input class="form-control"
+                        type="date" name="start_date"></div>
+                <div class="col-md-6"><label class="form-label">Tanggal berakhir</label><input class="form-control"
+                        type="date" name="end_date"></div>
+                <div class="col-md-6"><label class="form-label">Jam mulai</label><input class="form-control" type="time"
+                        name="start_time"></div>
+                <div class="col-md-6"><label class="form-label">Jam berakhir</label><input class="form-control"
+                        type="time" name="end_time"></div>
+                <div class="col-md-6"><label class="form-label">Bobot PG (%)</label><input class="form-control"
+                        name="pg_weight" type="number" min="0" max="100" value="100"></div>
+                <div class="col-md-6"><label class="form-label">Bobot Essay (%)</label><input class="form-control"
+                        name="essay_weight" type="number" min="0" max="100" value="0"></div>
+                <div class="col-12"><label class="form-label">Deskripsi / instruksi</label><textarea
+                        class="form-control" name="description" rows="3"></textarea></div>
+            </div><button class="btn btn-primary mt-4">Simpan Ujian</button>
+        </form>
+    </div>
+</div>{% endblock %}
